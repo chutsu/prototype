@@ -5,7 +5,7 @@
 
 #include "../ceres/PoseManifold.hpp"
 #include "../ceres/TiltManifold.hpp"
-#include "../ceres/ReprojFactor.hpp"
+#include "../ceres/VisionFactor.hpp"
 #include "../ceres/ImuFactor.hpp"
 #include "../ceres/MarginalFactor.hpp"
 #include "../imu/ImuParams.hpp"

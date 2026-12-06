@@ -89,7 +89,7 @@ add_library(
   lib/ceres/ParamBlock.cpp
   lib/ceres/PoseManifold.cpp
   lib/ceres/TiltManifold.cpp
-  lib/ceres/ReprojFactor.cpp
+  lib/ceres/VisionFactor.cpp
   lib/ceres/CalibCameraFactor.cpp
   lib/ceres/CalibCameraImuFactor.cpp
   lib/ceres/CalibCameraImuFactor.cpp
@@ -176,7 +176,7 @@ add_executable(unittests
   tests/ceres/TestImuFactor.cpp
   tests/ceres/TestMarginalFactor.cpp
   tests/ceres/TestTiltManifold.cpp
-  tests/ceres/TestReprojFactor.cpp
+  tests/ceres/TestVisionFactor.cpp
   # core
   tests/core/TestLogger.cpp
   tests/core/TestPlane.cpp

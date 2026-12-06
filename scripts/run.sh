@@ -45,7 +45,7 @@ CMD="SWF_DUMP=/tmp/swf_v101.csv ./build/unittests --gtest_filter=Swf.euroc_v1_01
 # CMD="./build/unittests --gtest_filter=CalibCameraFactor.*"
 # CMD="./build/unittests --gtest_filter=CalibCameraImuFactor.*"
 # CMD="./build/unittests --gtest_filter=ImuFactor.*"
-# CMD="./build/unittests --gtest_filter=ReprojFactor.*"
+# CMD="./build/unittests --gtest_filter=VisionFactor.*"
 # // core
 # CMD="./build/unittests --gtest_filter=Logger.*"
 # CMD="./build/unittests --gtest_filter=Plane.*"

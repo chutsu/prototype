@@ -6,6 +6,7 @@
 
 namespace cartesian {
 
+// Forward declaration
 class CalibCameraImuFactor;
 using CalibCameraImuFactorPtr = std::shared_ptr<CalibCameraImuFactor>;
 

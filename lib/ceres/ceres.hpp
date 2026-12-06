@@ -5,6 +5,6 @@
 #include "MarginalFactor.hpp"
 #include "ParamBlock.hpp"
 #include "PoseManifold.hpp"
-#include "ReprojFactor.hpp"
 #include "ResidualBlock.hpp"
 #include "TiltManifold.hpp"
+#include "VisionFactor.hpp"

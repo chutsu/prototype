@@ -5,7 +5,7 @@
 namespace cartesian {
 
 /** Reprojection Error */
-class ReprojFactor : public ResidualBlock {
+class VisionFactor : public ResidualBlock {
 private:
   std::shared_ptr<CameraGeometry> camera_geometry_;
   Vec2 z_;
@@ -17,14 +17,14 @@ private:
 
 public:
   /** Constructor **/
-  ReprojFactor(const std::shared_ptr<CameraGeometry> &camera_geometry,
+  VisionFactor(const std::shared_ptr<CameraGeometry> &camera_geometry,
               const std::vector<double *> &param_ptrs,
               const std::vector<ParamBlock::Type> &param_types,
               const Vec2 &z,
               const Mat2 &covar);
 
   /** Create residual block */
-  static std::shared_ptr<ReprojFactor>
+  static std::shared_ptr<VisionFactor>
   create(const std::shared_ptr<CameraGeometry> &camera,
          double *T_WB,
          double *p_W,
