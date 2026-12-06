@@ -282,9 +282,9 @@ ResidualBlockPtr CalibCameraImu::create_camera_error(
     const Vec2 &z_km1,
     const Vec2 &z_k) {
   (void) z_km1;
-  const auto mode = estimate_time_delay ? CalibCameraImuError::POSE_INTERP
-                                        : CalibCameraImuError::STANDARD;
-  return CalibCameraImuError::create(mode,
+  const auto mode = estimate_time_delay ? CalibCameraImuFactor::POSE_INTERP
+                                        : CalibCameraImuFactor::STANDARD;
+  return CalibCameraImuFactor::create(mode,
                                      ts_km1,
                                      ts_k,
                                      camera,
@@ -310,7 +310,7 @@ void CalibCameraImu::add_imu_error(const timestamp_t ts_km1,
   imu_buffer.trim_before(ts_k);
 
   auto resblock =
-      ImuError::create(imu_params, imu_data, pose_km1, sb_km1, pose_k, sb_k);
+      ImuFactor::create(imu_params, imu_data, pose_km1, sb_km1, pose_k, sb_k);
   imu_resblocks[ts_km1][imu_id] = resblock;
   add_residual_block(resblock.get());
 }

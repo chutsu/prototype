@@ -7,11 +7,11 @@
 namespace cartesian {
 
 // Forward declaration
-struct ImuError;
-using ImuErrorPtr = std::shared_ptr<ImuError>;
+struct ImuFactor;
+using ImuFactorPtr = std::shared_ptr<ImuFactor>;
 
 /** Imu Error */
-struct ImuError : ResidualBlock {
+struct ImuFactor : ResidualBlock {
   // Imu parameters and data
   const ImuParams imu_params;
   const ImuBuffer imu_buffer;
@@ -32,7 +32,7 @@ struct ImuError : ResidualBlock {
   void propagate();
 
   /** Constructor */
-  ImuError(const std::vector<double *> &param_ptrs,
+  ImuFactor(const std::vector<double *> &param_ptrs,
            const std::vector<ParamBlock::Type> &param_types,
            const ImuParams &imu_params_,
            const ImuBuffer &imu_buffer_);
@@ -56,7 +56,7 @@ struct ImuError : ResidualBlock {
   Vec3 get_relative_velocity() const;
 
   /** Create residual block */
-  static std::shared_ptr<ImuError> create(const ImuParams &imu_params_,
+  static std::shared_ptr<ImuFactor> create(const ImuParams &imu_params_,
                                           const ImuBuffer &imu_buffer_,
                                           double *pose_i,
                                           double *sb_i,

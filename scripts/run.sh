@@ -42,10 +42,10 @@ CMD="SWF_DUMP=/tmp/swf_v101.csv ./build/unittests --gtest_filter=Swf.euroc_v1_01
 # // imu
 # CMD="./build/unittests --gtest_filter=ImuBuffer.*"
 # // ceres
-# CMD="./build/unittests --gtest_filter=CalibCameraError.*"
-# CMD="./build/unittests --gtest_filter=CalibCameraImuError.*"
-# CMD="./build/unittests --gtest_filter=ImuError.*"
-# CMD="./build/unittests --gtest_filter=ReprojError.*"
+# CMD="./build/unittests --gtest_filter=CalibCameraFactor.*"
+# CMD="./build/unittests --gtest_filter=CalibCameraImuFactor.*"
+# CMD="./build/unittests --gtest_filter=ImuFactor.*"
+# CMD="./build/unittests --gtest_filter=ReprojFactor.*"
 # // core
 # CMD="./build/unittests --gtest_filter=Logger.*"
 # CMD="./build/unittests --gtest_filter=Plane.*"

@@ -1,4 +1,4 @@
-#include "MarginalError.hpp"
+#include "MarginalFactor.hpp"
 
 #include <algorithm>
 #include <map>
@@ -10,20 +10,20 @@ static bool is_pose(const ParamBlock::Type type) {
          type == ParamBlock::FIDUCIAL;
 }
 
-MarginalError::MarginalError(const std::vector<double *> &param_ptrs,
+MarginalFactor::MarginalFactor(const std::vector<double *> &param_ptrs,
                              const std::vector<ParamBlock::Type> &param_types,
                              const std::vector<int> &offsets,
                              const std::vector<VecX> &x0,
                              const VecX &r0,
                              const MatX &J0)
-    : ResidualBlock{"MarginalError",
+    : ResidualBlock{"MarginalFactor",
                     param_ptrs,
                     param_types,
                     static_cast<int>(r0.size())},
       offsets_{offsets}, x0_{x0}, r0_{r0}, J0_{J0} {}
 
-std::shared_ptr<MarginalError>
-MarginalError::create(const ResidualBlockPtrs &factors,
+std::shared_ptr<MarginalFactor>
+MarginalFactor::create(const ResidualBlockPtrs &factors,
                       const std::vector<double *> &marg_params,
                       const std::set<double *> &fixed_params,
                       const std::vector<const ceres::LossFunction *> &losses) {
@@ -168,11 +168,11 @@ MarginalError::create(const ResidualBlockPtrs &factors,
     x0.push_back(Eigen::Map<VecX>(ptr, ParamBlock::get_param_size(type)));
   }
 
-  return std::shared_ptr<MarginalError>(
-      new MarginalError(remain, remain_types, offsets, x0, r0, J0));
+  return std::shared_ptr<MarginalFactor>(
+      new MarginalFactor(remain, remain_types, offsets, x0, r0, J0));
 }
 
-VecX MarginalError::delta_chi(double const *const *params) const {
+VecX MarginalFactor::delta_chi(double const *const *params) const {
   VecX dx = VecX::Zero(r0_.size());
   for (size_t i = 0; i < param_ptrs_.size(); i++) {
     const auto type = param_types_[i];
@@ -194,7 +194,7 @@ VecX MarginalError::delta_chi(double const *const *params) const {
   return dx;
 }
 
-bool MarginalError::eval(double const *const *params,
+bool MarginalFactor::eval(double const *const *params,
                          double *res,
                          double **jacs) const {
   Eigen::Map<VecX> e(res, r0_.size());

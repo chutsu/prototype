@@ -3,12 +3,12 @@
 #include "core/Logger.hpp"
 #include "sim/SimCircle.hpp"
 #include "sim/SimImu.hpp"
-#include "ceres/ImuError.hpp"
+#include "ceres/ImuFactor.hpp"
 #include "ceres/PoseManifold.hpp"
 
 namespace cartesian {
 
-/** Pose and speed-biases of a node, in the layout ImuError expects */
+/** Pose and speed-biases of a node, in the layout ImuFactor expects */
 struct TestState {
   VecX pose;
   VecX speed_biases = zeros(9, 1);
@@ -27,7 +27,7 @@ struct TestState {
   double *sb_ptr() { return speed_biases.data(); }
 };
 
-TEST(ImuError, evaluate) {
+TEST(ImuFactor, evaluate) {
   // Setup sim data
   SimCircle circle;
   SimImu sim(circle);
@@ -74,7 +74,7 @@ TEST(ImuError, evaluate) {
   sb_j.segment<3>(6) = bg_j;
 
   // Form Imu Error
-  auto residual_block = ImuError::create(imu_params,
+  auto residual_block = ImuFactor::create(imu_params,
                                          imu_buffer,
                                          pose_i.data(),
                                          sb_i.data(),
@@ -110,7 +110,7 @@ TEST(ImuError, evaluate) {
   ASSERT_TRUE(residual_block->check_jacobian(3, "J_sb_j", h, tol, verbose));
 }
 
-TEST(ImuError, propagation) {
+TEST(ImuFactor, propagation) {
   // Setup sim
   SimCircle circle;
   SimImu sim(circle);
@@ -145,7 +145,7 @@ TEST(ImuError, propagation) {
   double *pose_j = state_j->pose_ptr();
   double *sb_j = state_j->sb_ptr();
   auto resblock =
-      ImuError::create(imu_params, imu_buffer, pose_i, sb_i, pose_j, sb_j);
+      ImuFactor::create(imu_params, imu_buffer, pose_i, sb_i, pose_j, sb_j);
 
   // Evaluate residual block
   auto param_ptrs = resblock->get_param_ptrs();
@@ -154,7 +154,7 @@ TEST(ImuError, propagation) {
   ASSERT_TRUE(r.norm() < 1.0);
 }
 
-TEST(ImuError, solve) {
+TEST(ImuFactor, solve) {
   // Setup imu simulation  data
   SimCircle circle;
   SimImu sim(circle);
@@ -223,7 +223,7 @@ TEST(ImuError, solve) {
     double *pose_j = states_est[ts_j]->pose_ptr();
     double *sb_j = states_est[ts_j]->sb_ptr();
     auto resblock =
-        ImuError::create(imu_params, imu_buffer, pose_i, sb_i, pose_j, sb_j);
+        ImuFactor::create(imu_params, imu_buffer, pose_i, sb_i, pose_j, sb_j);
     resblocks.push_back(resblock);
 
     // Add to problem
@@ -280,7 +280,7 @@ TEST(ImuError, solve) {
   }
 }
 
-TEST(ImuError, sqrt_info_matches_residual_order) {
+TEST(ImuFactor, sqrt_info_matches_residual_order) {
   // Synthetic imu data: gravity and a constant rotation, 200 Hz for 0.1 s
   ImuParams imu_params;
   imu_params.acc_noise_density = 0.08;
@@ -302,7 +302,7 @@ TEST(ImuError, sqrt_info_matches_residual_order) {
   Eigen::Vector<double, 9> sb_j = sb;
   sb_j(0) = 0.05;
 
-  auto block = ImuError::create(imu_params,
+  auto block = ImuFactor::create(imu_params,
                                 imu_buffer,
                                 pose.data(),
                                 sb.data(),
@@ -342,7 +342,7 @@ TEST(ImuError, sqrt_info_matches_residual_order) {
   ASSERT_LT((r_whitened - U * r_raw).norm() / r_whitened.norm(), 1e-9);
 }
 
-TEST(ImuError, covariance_does_not_depend_on_imu_rate) {
+TEST(ImuFactor, covariance_does_not_depend_on_imu_rate) {
   // The noise parameters are densities, so the same physical noise over the
   // same time gives the same covariance at any imu rate
   ImuParams imu_params;
@@ -360,7 +360,7 @@ TEST(ImuError, covariance_does_not_depend_on_imu_rate) {
     VecX pose = VecX::Zero(7);
     pose(6) = 1.0;
     Eigen::Vector<double, 9> sb = Eigen::Vector<double, 9>::Zero();
-    auto block = ImuError::create(
+    auto block = ImuFactor::create(
         imu_params, imu_buffer, pose.data(), sb.data(), pose.data(), sb.data());
     return block->get_matrix_p();
   };
@@ -374,7 +374,7 @@ TEST(ImuError, covariance_does_not_depend_on_imu_rate) {
   }
 }
 
-TEST(ImuError, relative_rotation_stays_normalized) {
+TEST(ImuFactor, relative_rotation_stays_normalized) {
   // A constant rotation of 5.7 rad/s for 1 s (200 Hz) is a rotation of 5.7 rad
   ImuParams imu_params;
   imu_params.acc_noise_density = 0.08;
@@ -390,7 +390,7 @@ TEST(ImuError, relative_rotation_stays_normalized) {
   VecX pose = VecX::Zero(7);
   pose(6) = 1.0;
   Eigen::Vector<double, 9> sb = Eigen::Vector<double, 9>::Zero();
-  auto block = ImuError::create(
+  auto block = ImuFactor::create(
       imu_params, imu_buffer, pose.data(), sb.data(), pose.data(), sb.data());
 
   const Quat dq = block->get_relative_rotation();

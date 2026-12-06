@@ -107,7 +107,7 @@ struct Settings {
  * extrinsic, imu extrinsic, camera extrinsic, camera intrinsics and the time
  * delay.
  */
-class CalibCameraImuErrorPixelVelocity : public ResidualBlock {
+class CalibCameraImuFactorPixelVelocity : public ResidualBlock {
 private:
   std::shared_ptr<CameraGeometry> camera_geometry_;
   Vec2 z_k_;
@@ -119,7 +119,7 @@ private:
   mutable Vec2 residuals_;
 
 public:
-  CalibCameraImuErrorPixelVelocity(
+  CalibCameraImuFactorPixelVelocity(
       const std::shared_ptr<CameraGeometry> &camera_geometry,
       const std::vector<double *> &param_ptrs,
       const std::vector<ParamBlock::Type> &param_types,
@@ -128,7 +128,7 @@ public:
       const Mat2 &covar);
 
   /** Create residual block of the point `point_id`, seen at `z_km1` at `ts_km1` */
-  static std::shared_ptr<CalibCameraImuErrorPixelVelocity>
+  static std::shared_ptr<CalibCameraImuFactorPixelVelocity>
   create(const timestamp_t ts_km1,
          const timestamp_t ts_k,
          const std::shared_ptr<CameraGeometry> &camera,
@@ -150,22 +150,22 @@ public:
             double **jacs) const override;
 };
 
-CalibCameraImuErrorPixelVelocity::CalibCameraImuErrorPixelVelocity(
+CalibCameraImuFactorPixelVelocity::CalibCameraImuFactorPixelVelocity(
     const std::shared_ptr<CameraGeometry> &camera_geometry,
     const std::vector<double *> &param_ptrs,
     const std::vector<ParamBlock::Type> &param_types,
     const Vec2 &z_k,
     const Vec2 &v_k,
     const Mat2 &covar)
-    : ResidualBlock{"CalibCameraImuErrorPixelVelocity",
+    : ResidualBlock{"CalibCameraImuFactorPixelVelocity",
                     param_ptrs,
                     param_types,
                     2},
       camera_geometry_{camera_geometry}, z_k_{z_k}, v_k_{v_k}, covar_{covar}, info_{covar.inverse()},
       sqrt_info_{info_.llt().matrixU()} {}
 
-std::shared_ptr<CalibCameraImuErrorPixelVelocity>
-CalibCameraImuErrorPixelVelocity::create(
+std::shared_ptr<CalibCameraImuFactorPixelVelocity>
+CalibCameraImuFactorPixelVelocity::create(
     const timestamp_t ts_km1,
     const timestamp_t ts_k,
     const std::shared_ptr<CameraGeometry> &camera,
@@ -199,7 +199,7 @@ CalibCameraImuErrorPixelVelocity::create(
   param_types.push_back(ParamBlock::TIME_DELAY); // Time-delay
 
   const Vec2 v_k = (z_k - z_km1) / ts2sec(ts_k - ts_km1);
-  return std::make_shared<CalibCameraImuErrorPixelVelocity>(camera,
+  return std::make_shared<CalibCameraImuFactorPixelVelocity>(camera,
                                                             param_ptrs,
                                                             param_types,
                                                             z_k,
@@ -207,14 +207,14 @@ CalibCameraImuErrorPixelVelocity::create(
                                                             covar);
 }
 
-bool CalibCameraImuErrorPixelVelocity::valid() const { return valid_; }
+bool CalibCameraImuFactorPixelVelocity::valid() const { return valid_; }
 
-bool CalibCameraImuErrorPixelVelocity::get_residuals(Vec2 &r) const {
+bool CalibCameraImuFactorPixelVelocity::get_residuals(Vec2 &r) const {
   r = residuals_;
   return valid_;
 }
 
-bool CalibCameraImuErrorPixelVelocity::eval(double const *const *params,
+bool CalibCameraImuFactorPixelVelocity::eval(double const *const *params,
                                             double *res,
                                             double **jacs) const {
   // Map shared parameters
@@ -369,7 +369,7 @@ bool CalibCameraImuErrorPixelVelocity::eval(double const *const *params,
 /**
  * Imu error with a time delay
  *
- * Same as `ImuError`, with a 5th parameter block: the time delay `td` [s]
+ * Same as `ImuFactor`, with a 5th parameter block: the time delay `td` [s]
  * between the imu and the poses. The time stamp of an imu measurement is the
  * physical time + `td`, so the measurements that belong to the poses `ts_i` and
  * `ts_j` are the ones in the window [ts_i + td, ts_j + td].
@@ -385,7 +385,7 @@ bool CalibCameraImuErrorPixelVelocity::eval(double const *const *params,
  * delay. Residuals: position, velocity, rotation, accelerometer bias and
  * gyroscope bias.
  */
-struct ImuErrorTimeDelay : ResidualBlock {
+struct ImuFactorTimeDelay : ResidualBlock {
   // Imu parameters and data
   const ImuParams imu_params;
   const ImuBuffer imu_buffer;
@@ -403,7 +403,7 @@ struct ImuErrorTimeDelay : ResidualBlock {
   MatX state_P_ = zeros(15, 15); // State covariance (r, theta, v, ba, bg)
   MatX sqrt_info_ = eye(15, 15); // Square root information (r, v, theta, ba, bg)
 
-  ImuErrorTimeDelay(const std::vector<double *> &param_ptrs,
+  ImuFactorTimeDelay(const std::vector<double *> &param_ptrs,
                     const std::vector<ParamBlock::Type> &param_types,
                     const ImuParams &imu_params,
                     const ImuBuffer &imu_buffer,
@@ -411,7 +411,7 @@ struct ImuErrorTimeDelay : ResidualBlock {
                     const timestamp_t ts_j);
 
   /** Create residual block */
-  static std::shared_ptr<ImuErrorTimeDelay> create(const ImuParams &imu_params,
+  static std::shared_ptr<ImuFactorTimeDelay> create(const ImuParams &imu_params,
                                                    const ImuBuffer &imu_buffer,
                                                    const timestamp_t ts_i,
                                                    const timestamp_t ts_j,
@@ -550,14 +550,14 @@ void step(const Quat &dq_i,
 
 } // namespace
 
-ImuErrorTimeDelay::ImuErrorTimeDelay(
+ImuFactorTimeDelay::ImuFactorTimeDelay(
     const std::vector<double *> &param_ptrs_,
     const std::vector<ParamBlock::Type> &param_types_,
     const ImuParams &imu_params_,
     const ImuBuffer &imu_buffer_,
     const timestamp_t ts_i,
     const timestamp_t ts_j)
-    : ResidualBlock{"ImuErrorTimeDelay", param_ptrs_, param_types_, 15},
+    : ResidualBlock{"ImuFactorTimeDelay", param_ptrs_, param_types_, 15},
       imu_params{imu_params_}, imu_buffer{imu_buffer_}, ts_i_{ts_i},
       ts_j_{ts_j} {
   assert(param_ptrs_.size() == 5);
@@ -569,8 +569,8 @@ ImuErrorTimeDelay::ImuErrorTimeDelay(
   propagate();
 }
 
-std::shared_ptr<ImuErrorTimeDelay>
-ImuErrorTimeDelay::create(const ImuParams &imu_params,
+std::shared_ptr<ImuFactorTimeDelay>
+ImuFactorTimeDelay::create(const ImuParams &imu_params,
                           const ImuBuffer &imu_buffer,
                           const timestamp_t ts_i,
                           const timestamp_t ts_j,
@@ -585,15 +585,15 @@ ImuErrorTimeDelay::create(const ImuParams &imu_params,
                                                ParamBlock::POSE,
                                                ParamBlock::SPEED_BIASES,
                                                ParamBlock::TIME_DELAY};
-  return std::make_shared<ImuErrorTimeDelay>(
+  return std::make_shared<ImuFactorTimeDelay>(
       param_ptrs, param_types, imu_params, imu_buffer, ts_i, ts_j);
 }
 
-void ImuErrorTimeDelay::set_sqrt_info(const MatX &sqrt_info) {
+void ImuFactorTimeDelay::set_sqrt_info(const MatX &sqrt_info) {
   sqrt_info_ = sqrt_info;
 }
 
-void ImuErrorTimeDelay::propagate() {
+void ImuFactorTimeDelay::propagate() {
   // Pre-integrate around the biases of the first state, with the measurements
   // of the window of the poses
   Eigen::Map<const VecX> sb_i(param_ptrs_[1], 9);
@@ -626,7 +626,7 @@ void ImuErrorTimeDelay::propagate() {
   sqrt_info_ = P.inverse().llt().matrixU();
 }
 
-void ImuErrorTimeDelay::shifted_preintegration(const double td,
+void ImuFactorTimeDelay::shifted_preintegration(const double td,
                                                Quat &dq,
                                                Vec3 &dr,
                                                Vec3 &dv,
@@ -667,7 +667,7 @@ void ImuErrorTimeDelay::shifted_preintegration(const double td,
   a_end = w.acc.back() - ba_;
 }
 
-bool ImuErrorTimeDelay::eval(double const *const *params,
+bool ImuFactorTimeDelay::eval(double const *const *params,
                     double *res,
                     double **jacs) const {
   // Map parameters out
@@ -842,9 +842,9 @@ bool ImuErrorTimeDelay::eval(double const *const *params,
  * `CalibCameraImu` with the time delay methods of the benchmark:
  *
  * - POSE_INTERP: `CalibCameraImu` as it is
- * - PIXEL_VELOCITY: the camera errors are `CalibCameraImuErrorPixelVelocity`
+ * - PIXEL_VELOCITY: the camera errors are `CalibCameraImuFactorPixelVelocity`
  * - IMU: the camera errors do not use the time delay, and the imu error of the
- *   window between two views is an `ImuErrorTimeDelay`. It needs imu
+ *   window between two views is an `ImuFactorTimeDelay`. It needs imu
  *   measurements after the window, so it is added once they have arrived: feed
  *   the imu measurements with `add_imu_measurement()`, and the rest is added by
  *   `solve()`.
@@ -918,7 +918,7 @@ struct ExpCalibCameraImu : CalibCameraImu {
                                                  z_km1,
                                                  z_k);
     }
-    return CalibCameraImuErrorPixelVelocity::create(ts_km1,
+    return CalibCameraImuFactorPixelVelocity::create(ts_km1,
                                                     ts_k,
                                                     camera,
                                                     imu,
@@ -972,7 +972,7 @@ struct ExpCalibCameraImu : CalibCameraImu {
           std::min(p.ts_k + margin, imu_history.timestamps.back());
       const auto imu_data = imu_history.extract(ts_start, ts_end);
 
-      auto resblock = ImuErrorTimeDelay::create(imu_params,
+      auto resblock = ImuFactorTimeDelay::create(imu_params,
                                                 imu_data,
                                                 p.ts_km1,
                                                 p.ts_k,
@@ -999,7 +999,7 @@ struct ExpCalibCameraImu : CalibCameraImu {
   }
 
 private:
-  std::vector<std::shared_ptr<ImuErrorTimeDelay>> imu_errors;
+  std::vector<std::shared_ptr<ImuFactorTimeDelay>> imu_errors;
 };
 
 static ExpCalibCameraImu::Method parse_method(const std::string &name) {

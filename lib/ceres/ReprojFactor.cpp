@@ -1,18 +1,18 @@
-#include "ReprojError.hpp"
+#include "ReprojFactor.hpp"
 
 namespace cartesian {
 
-ReprojError::ReprojError(const std::shared_ptr<CameraGeometry> &camera_geometry,
+ReprojFactor::ReprojFactor(const std::shared_ptr<CameraGeometry> &camera_geometry,
                          const std::vector<double *> &param_ptrs,
                          const std::vector<ParamBlock::Type> &param_types,
                          const Vec2 &z,
                          const Mat2 &covar)
-    : ResidualBlock{"ReprojError", param_ptrs, param_types, 2},
+    : ResidualBlock{"ReprojFactor", param_ptrs, param_types, 2},
       camera_geometry_{camera_geometry}, z_{z}, covar_{covar},
       info_{covar.inverse()}, sqrt_info_{info_.llt().matrixU()} {}
 
-std::shared_ptr<ReprojError>
-ReprojError::create(const std::shared_ptr<CameraGeometry> &camera,
+std::shared_ptr<ReprojFactor>
+ReprojFactor::create(const std::shared_ptr<CameraGeometry> &camera,
                     double *T_WB,
                     double *p_W,
                     const Vec2 &z,
@@ -29,28 +29,28 @@ ReprojError::create(const std::shared_ptr<CameraGeometry> &camera,
   param_types.push_back(ParamBlock::EXTRINSIC);
   param_types.push_back(ParamBlock::INTRINSIC8);
 
-  return std::make_shared<ReprojError>(camera,
+  return std::make_shared<ReprojFactor>(camera,
                                        param_ptrs,
                                        param_types,
                                        z,
                                        covar);
 }
 
-bool ReprojError::valid() const { return valid_; }
+bool ReprojFactor::valid() const { return valid_; }
 
-Mat2 ReprojError::get_covariance_matrix() const { return covar_; }
+Mat2 ReprojFactor::get_covariance_matrix() const { return covar_; }
 
-bool ReprojError::get_residuals(Vec2 &r) const {
+bool ReprojFactor::get_residuals(Vec2 &r) const {
   r = residuals_;
   return valid_;
 }
 
-bool ReprojError::get_reproj_error(double *error) const {
+bool ReprojFactor::get_reproj_error(double *error) const {
   *error = residuals_.norm();
   return valid_;
 }
 
-bool ReprojError::eval(double const *const *params,
+bool ReprojFactor::eval(double const *const *params,
                        double *res,
                        double **jacs) const {
   // Map parameters out

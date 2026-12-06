@@ -111,7 +111,7 @@ bool Swf::add_node(const timestamp_t ts) {
   add_speed_and_biases(ts, v_k, ba_km1, bg_km1);
 
   // Add imu factor
-  auto resblock = ImuError::create(imu_params,
+  auto resblock = ImuFactor::create(imu_params,
                                    imu_data,
                                    poses.at(ts_km1).data(),
                                    speed_biases.at(ts_km1).data(),
@@ -210,7 +210,7 @@ bool Swf::initial_guess(const FeatureTrack &track, Vec3 &p_W) const {
 
 void Swf::add_reproj_factor(const FeatureTrack &track, const timestamp_t ts) {
   const auto &kp = track.keypoints.at(ts);
-  auto resblock = ReprojError::create(camera_geoms.at(track.camera_id),
+  auto resblock = ReprojFactor::create(camera_geoms.at(track.camera_id),
                                       poses.at(ts).data(),
                                       points.at(track.point_id).data(),
                                       Vec2{kp.pt.x, kp.pt.y},
@@ -242,7 +242,7 @@ void Swf::slide_window() {
   // marginalized too. The visual factors of the points that are still at the
   // initial guess (`init_depth`) are dropped instead, their depth is only a
   // guess.
-  std::shared_ptr<MarginalError> prior;
+  std::shared_ptr<MarginalFactor> prior;
   if (marginalize) {
     set_constant_params();
 
@@ -278,7 +278,7 @@ void Swf::slide_window() {
         }
       }
     }
-    prior = MarginalError::create(marg_factors, marg_params, fixed, losses);
+    prior = MarginalFactor::create(marg_factors, marg_params, fixed, losses);
   }
 
   // Remove the factors of the frame, the visual factors and the imu factor

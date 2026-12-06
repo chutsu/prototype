@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "ceres/ImuError.hpp"
+#include "ceres/ImuFactor.hpp"
 #include "imu/ImuPreintegrate.hpp"
 
 namespace cartesian {
@@ -56,7 +56,7 @@ TEST(ImuPreintegrate, agrees_with_imu_error) {
   VecX pose = VecX::Zero(7);
   pose(6) = 1.0;
   Eigen::Vector<double, 9> sb = Eigen::Vector<double, 9>::Zero();
-  const auto block = ImuError::create(
+  const auto block = ImuFactor::create(
       imu_params, imu_buffer, pose.data(), sb.data(), pose.data(), sb.data());
 
   ASSERT_LT((pint.dq.coeffs() - block->get_relative_rotation().coeffs()).norm(),
@@ -128,7 +128,7 @@ TEST(ImuPreintegrate, predict_zeroes_imu_error) {
   Eigen::Vector<double, 9> sb_j;
   sb_i << v_i, ba, bg;
   sb_j << v_j, ba, bg;
-  const auto block = ImuError::create(imu_params,
+  const auto block = ImuFactor::create(imu_params,
                                       imu_buffer,
                                       pose_i.data(),
                                       sb_i.data(),

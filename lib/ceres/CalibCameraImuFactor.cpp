@@ -1,9 +1,9 @@
-#include "CalibCameraImuError.hpp"
+#include "CalibCameraImuFactor.hpp"
 #include "core/SO3.hpp"
 
 namespace cartesian {
 
-CalibCameraImuError::CalibCameraImuError(
+CalibCameraImuFactor::CalibCameraImuFactor(
     const Mode mode,
     const timestamp_t ts_km1,
     const timestamp_t ts_k,
@@ -12,13 +12,13 @@ CalibCameraImuError::CalibCameraImuError(
     const std::vector<ParamBlock::Type> &param_types,
     const Vec2 &z_k,
     const Mat2 &covar)
-    : ResidualBlock{"CalibCameraImuError", param_ptrs, param_types, 2},
+    : ResidualBlock{"CalibCameraImuFactor", param_ptrs, param_types, 2},
       mode_{mode}, ts_km1_{ts_km1}, ts_k_{ts_k},
       camera_geometry_{camera_geometry}, z_k_{z_k}, covar_{covar},
       info_{covar.inverse()}, sqrt_info_{info_.llt().matrixU()} {}
 
-std::shared_ptr<CalibCameraImuError>
-CalibCameraImuError::create(CalibCameraImuError::Mode mode,
+std::shared_ptr<CalibCameraImuFactor>
+CalibCameraImuFactor::create(CalibCameraImuFactor::Mode mode,
                             const timestamp_t ts_km1,
                             const timestamp_t ts_k,
                             const std::shared_ptr<CameraGeometry> &camera,
@@ -50,7 +50,7 @@ CalibCameraImuError::create(CalibCameraImuError::Mode mode,
     param_types.push_back(ParamBlock::EXTRINSIC);  // Camera extrinsic T_C0Ci
     param_types.push_back(ParamBlock::INTRINSIC8); // Camera intrinsic
 
-    return std::make_shared<CalibCameraImuError>(STANDARD,
+    return std::make_shared<CalibCameraImuFactor>(STANDARD,
                                                  ts_km1,
                                                  ts_k,
                                                  camera,
@@ -82,7 +82,7 @@ CalibCameraImuError::create(CalibCameraImuError::Mode mode,
     param_types.push_back(ParamBlock::TIME_DELAY); // Time-delay
     param_types.push_back(ParamBlock::POSE);       // Sensor pose T_WS at k-1
 
-    return std::make_shared<CalibCameraImuError>(POSE_INTERP,
+    return std::make_shared<CalibCameraImuFactor>(POSE_INTERP,
                                                  ts_km1,
                                                  ts_k,
                                                  camera,
@@ -92,24 +92,24 @@ CalibCameraImuError::create(CalibCameraImuError::Mode mode,
                                                  covar);
   }
 
-  throw std::runtime_error("Invalid CalibCameraImuError mode!");
+  throw std::runtime_error("Invalid CalibCameraImuFactor mode!");
 }
 
-bool CalibCameraImuError::valid() const { return valid_; }
+bool CalibCameraImuFactor::valid() const { return valid_; }
 
-Mat2 CalibCameraImuError::get_covariance_matrix() const { return covar_; }
+Mat2 CalibCameraImuFactor::get_covariance_matrix() const { return covar_; }
 
-bool CalibCameraImuError::get_residuals(Vec2 &r) const {
+bool CalibCameraImuFactor::get_residuals(Vec2 &r) const {
   r = residuals_;
   return valid_;
 }
 
-bool CalibCameraImuError::get_reproj_error(double *error) const {
+bool CalibCameraImuFactor::get_reproj_error(double *error) const {
   *error = residuals_.norm();
   return valid_;
 }
 
-bool CalibCameraImuError::eval_std(double const *const *params,
+bool CalibCameraImuFactor::eval_std(double const *const *params,
                                    double *res,
                                    double **jacs) const {
   // Map parameters out
@@ -250,7 +250,7 @@ bool CalibCameraImuError::eval_std(double const *const *params,
   return true;
 }
 
-bool CalibCameraImuError::eval_pi(double const *const *params,
+bool CalibCameraImuFactor::eval_pi(double const *const *params,
                                   double *res,
                                   double **jacs) const {
   // Map parameters out
@@ -424,7 +424,7 @@ bool CalibCameraImuError::eval_pi(double const *const *params,
   return true;
 }
 
-bool CalibCameraImuError::eval(double const *const *params,
+bool CalibCameraImuFactor::eval(double const *const *params,
                                double *res,
                                double **jacs) const {
   switch (mode_) {

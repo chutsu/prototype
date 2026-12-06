@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "ceres/MarginalError.hpp"
+#include "ceres/MarginalFactor.hpp"
 #include "core/Core.hpp"
 
 namespace cartesian {
@@ -41,7 +41,7 @@ struct LinearFactor : ResidualBlock {
   }
 };
 
-TEST(MarginalError, linear_chain) {
+TEST(MarginalFactor, linear_chain) {
   // min over x0 of 0.5 * (|x0 - a|^2 + |x1 - x0 - d|^2) = 0.25 * |x1 - a - d|^2
   // so the prior on x1 is e = (x1 - a - d) / sqrt(2), whatever the
   // linearization point is
@@ -57,7 +57,7 @@ TEST(MarginalError, linear_chain) {
   factors.push_back(std::make_shared<LinearFactor>(
       std::vector<double *>{x0.data(), x1.data()},
       d));
-  auto prior = MarginalError::create(factors, {x0.data()});
+  auto prior = MarginalFactor::create(factors, {x0.data()});
   ASSERT_NE(prior, nullptr);
   ASSERT_EQ(prior->size(), 3);
   ASSERT_EQ(prior->get_param_ptrs().size(), 1u);
@@ -109,7 +109,7 @@ struct DenseFactor : ResidualBlock {
   }
 };
 
-TEST(MarginalError, dense_random_with_pivoting) {
+TEST(MarginalFactor, dense_random_with_pivoting) {
   // Random factors over 6 points, marginalize 2 of them. The prior must be the
   // cost of the factors minimized over the marginalized points, for any value
   // of the points that remain. This needs a pivoted LDLT with real pivoting.
@@ -139,7 +139,7 @@ TEST(MarginalError, dense_random_with_pivoting) {
     dense.push_back(factor);
   }
   const std::vector<double *> marg{ptrs[0], ptrs[1]};
-  auto prior = MarginalError::create(factors, marg);
+  auto prior = MarginalFactor::create(factors, marg);
   ASSERT_NE(prior, nullptr);
   ASSERT_EQ(prior->size(), 12);
 
@@ -216,7 +216,7 @@ TEST(MarginalError, dense_random_with_pivoting) {
   }
 }
 
-TEST(MarginalError, fixed_params) {
+TEST(MarginalFactor, fixed_params) {
   // With x0 fixed, the marginalization of nothing leaves x1 with its factor
   Vec3 x0{0.3, -0.2, 0.1};
   Vec3 x1{1.0, 2.0, 3.0};
@@ -226,7 +226,7 @@ TEST(MarginalError, fixed_params) {
   factors.push_back(std::make_shared<LinearFactor>(
       std::vector<double *>{x0.data(), x1.data()},
       d));
-  auto prior = MarginalError::create(factors, {}, {x0.data()});
+  auto prior = MarginalFactor::create(factors, {}, {x0.data()});
   ASSERT_NE(prior, nullptr);
   ASSERT_EQ(prior->get_param_ptrs().size(), 1u);
 
@@ -236,13 +236,13 @@ TEST(MarginalError, fixed_params) {
   ASSERT_NEAR(e.squaredNorm(), (x1 - x0 - d).squaredNorm(), 1e-9);
 }
 
-TEST(MarginalError, nothing_remains) {
+TEST(MarginalFactor, nothing_remains) {
   Vec3 x0{0.3, -0.2, 0.1};
   ResidualBlockPtrs factors;
   factors.push_back(std::make_shared<LinearFactor>(
       std::vector<double *>{x0.data()},
       Vec3::Zero()));
-  ASSERT_EQ(MarginalError::create(factors, {x0.data()}), nullptr);
+  ASSERT_EQ(MarginalFactor::create(factors, {x0.data()}), nullptr);
 }
 
 } // namespace cartesian

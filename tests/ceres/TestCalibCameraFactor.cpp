@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "calib/CalibProblem.hpp"
-#include "ceres/CalibCameraError.hpp"
+#include "ceres/CalibCameraFactor.hpp"
 
 namespace cartesian {
 
@@ -156,7 +156,7 @@ void simulate_camera_measurements(
   }
 }
 
-TEST(CalibCameraError, evaluate) {
+TEST(CalibCameraFactor, evaluate) {
   // Setup
   auto target_config = setup_aprilgrid_config();
   auto body_pose = setup_body_pose();
@@ -185,7 +185,7 @@ TEST(CalibCameraError, evaluate) {
   const Mat4 T_WT0 = tf(target_pose);
   const Mat4 T_BF = T_WC0.inverse() * T_WT0;
   VecX relpose = tf_vec(T_BF);
-  auto resblock = CalibCameraError::create(camera_geometry,
+  auto resblock = CalibCameraFactor::create(camera_geometry,
                                            target_geometry,
                                            point_ids[0],
                                            relpose.data(),

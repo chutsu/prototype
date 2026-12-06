@@ -84,15 +84,15 @@ add_library(
   lib/camera/Pinhole.cpp
   lib/camera/UnifiedCameraModel.cpp
   # ceres
-  lib/ceres/ImuError.cpp
-  lib/ceres/MarginalError.cpp
+  lib/ceres/ImuFactor.cpp
+  lib/ceres/MarginalFactor.cpp
   lib/ceres/ParamBlock.cpp
   lib/ceres/PoseManifold.cpp
   lib/ceres/TiltManifold.cpp
-  lib/ceres/ReprojError.cpp
-  lib/ceres/CalibCameraError.cpp
-  lib/ceres/CalibCameraImuError.cpp
-  lib/ceres/CalibCameraImuError.cpp
+  lib/ceres/ReprojFactor.cpp
+  lib/ceres/CalibCameraFactor.cpp
+  lib/ceres/CalibCameraImuFactor.cpp
+  lib/ceres/CalibCameraImuFactor.cpp
   lib/ceres/ResidualBlock.cpp
   # core
   lib/core/Colormap.cpp
@@ -170,13 +170,13 @@ add_executable(unittests
   tests/imu/TestImuBuffer.cpp
   tests/imu/TestImuPreintegrate.cpp
   # ceres
-  tests/ceres/TestCalibCameraError.cpp
-  tests/ceres/TestCalibCameraImuError.cpp
-  tests/ceres/TestCalibCameraImuError.cpp
-  tests/ceres/TestImuError.cpp
-  tests/ceres/TestMarginalError.cpp
+  tests/ceres/TestCalibCameraFactor.cpp
+  tests/ceres/TestCalibCameraImuFactor.cpp
+  tests/ceres/TestCalibCameraImuFactor.cpp
+  tests/ceres/TestImuFactor.cpp
+  tests/ceres/TestMarginalFactor.cpp
   tests/ceres/TestTiltManifold.cpp
-  tests/ceres/TestReprojError.cpp
+  tests/ceres/TestReprojFactor.cpp
   # core
   tests/core/TestLogger.cpp
   tests/core/TestPlane.cpp

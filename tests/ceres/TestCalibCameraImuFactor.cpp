@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "calib/CalibProblem.hpp"
-#include "ceres/CalibCameraImuError.hpp"
+#include "ceres/CalibCameraImuFactor.hpp"
 
 namespace cartesian {
 
@@ -184,7 +184,7 @@ static void simulate_camera_measurements(
   }
 }
 
-TEST(CalibCameraImuError, evaluate) {
+TEST(CalibCameraImuFactor, evaluate) {
   // Setup
   auto target_config = setup_aprilgrid_config();
   auto sensor_pose = setup_sensor_pose();
@@ -212,11 +212,11 @@ TEST(CalibCameraImuError, evaluate) {
 
   // Create residual block
   Mat2 covar = eye(2);
-  const CalibCameraImuError::Mode mode = CalibCameraImuError::STANDARD;
+  const CalibCameraImuFactor::Mode mode = CalibCameraImuFactor::STANDARD;
   const timestamp_t ts_km1 = 0;
   const timestamp_t ts_k = 1e9;
   double time_delay = 0.0; // Not used
-  auto res = CalibCameraImuError::
+  auto res = CalibCameraImuFactor::
       create(mode,
              ts_km1,
              ts_k,
@@ -265,7 +265,7 @@ TEST(CalibCameraImuError, evaluate) {
   EXPECT_TRUE(res->check_jacobian(6, "J_camera", h, tol, verbose));
 }
 
-TEST(CalibCameraImuError, evaluate_pose_interp) {
+TEST(CalibCameraImuFactor, evaluate_pose_interp) {
   // Setup
   auto target_config = setup_aprilgrid_config();
   auto sensor_pose = setup_sensor_pose();
@@ -303,8 +303,8 @@ TEST(CalibCameraImuError, evaluate_pose_interp) {
   const timestamp_t ts_k = 1e8; // 0.1 s
   double time_delay = 0.012;
   const Vec2 z_k = keypoints[0] + Vec2{1.5, -0.8};
-  auto res = CalibCameraImuError::
-      create(CalibCameraImuError::POSE_INTERP,
+  auto res = CalibCameraImuFactor::
+      create(CalibCameraImuFactor::POSE_INTERP,
              ts_km1,
              ts_k,
              camera_geometry,

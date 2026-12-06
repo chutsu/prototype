@@ -1,8 +1,8 @@
-#include "ImuError.hpp"
+#include "ImuFactor.hpp"
 
 namespace cartesian {
 
-void ImuError::propagate() {
+void ImuFactor::propagate() {
   // Pre-integrate around the biases of the first state
   Eigen::Map<const VecX> sb_i(param_ptrs_[1], 9);
   const Vec3 ba_i{sb_i[3], sb_i[4], sb_i[5]};
@@ -28,11 +28,11 @@ void ImuError::propagate() {
   sqrt_info_ = P.inverse().llt().matrixU();
 }
 
-ImuError::ImuError(const std::vector<double *> &param_ptrs_,
+ImuFactor::ImuFactor(const std::vector<double *> &param_ptrs_,
                    const std::vector<ParamBlock::Type> &param_types_,
                    const ImuParams &imu_params_,
                    const ImuBuffer &imu_buffer_)
-    : ResidualBlock{"ImuError", param_ptrs_, param_types_, 15},
+    : ResidualBlock{"ImuFactor", param_ptrs_, param_types_, 15},
       imu_params{imu_params_}, imu_buffer{imu_buffer_} {
   assert(imu_params.acc_noise_density > 0);
   assert(imu_params.gyr_noise_density > 0);
@@ -42,19 +42,19 @@ ImuError::ImuError(const std::vector<double *> &param_ptrs_,
   propagate();
 }
 
-void ImuError::set_sqrt_info(const MatX &sqrt_info) { sqrt_info_ = sqrt_info; }
+void ImuFactor::set_sqrt_info(const MatX &sqrt_info) { sqrt_info_ = sqrt_info; }
 
-MatX ImuError::get_matrix_f() const { return state_F_; }
+MatX ImuFactor::get_matrix_f() const { return state_F_; }
 
-MatX ImuError::get_matrix_p() const { return state_P_; }
+MatX ImuFactor::get_matrix_p() const { return state_P_; }
 
-Quat ImuError::get_relative_rotation() const { return dq_; }
+Quat ImuFactor::get_relative_rotation() const { return dq_; }
 
-Vec3 ImuError::get_relative_position() const { return dr_; }
+Vec3 ImuFactor::get_relative_position() const { return dr_; }
 
-Vec3 ImuError::get_relative_velocity() const { return dv_; }
+Vec3 ImuFactor::get_relative_velocity() const { return dv_; }
 
-std::shared_ptr<ImuError> ImuError::create(const ImuParams &imu_params_,
+std::shared_ptr<ImuFactor> ImuFactor::create(const ImuParams &imu_params_,
                                            const ImuBuffer &imu_buffer_,
                                            double *pose_i,
                                            double *sb_i,
@@ -65,13 +65,13 @@ std::shared_ptr<ImuError> ImuError::create(const ImuParams &imu_params_,
                                                ParamBlock::SPEED_BIASES,
                                                ParamBlock::POSE,
                                                ParamBlock::SPEED_BIASES};
-  return std::make_shared<ImuError>(param_ptrs,
+  return std::make_shared<ImuFactor>(param_ptrs,
                                     param_types,
                                     imu_params_,
                                     imu_buffer_);
 }
 
-bool ImuError::eval(double const *const *params,
+bool ImuFactor::eval(double const *const *params,
                     double *res,
                     double **jacs) const {
   // Map parameters out

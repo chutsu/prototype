@@ -54,7 +54,7 @@ void CalibInit::initialize_camera_intrinsics(
     // Setup Problem
     PoseManifold pose_plus;
     std::map<timestamp_t, Vec7> relposes;
-    std::vector<std::shared_ptr<CalibCameraError>> resblocks;
+    std::vector<std::shared_ptr<CalibCameraFactor>> resblocks;
     ceres::Problem::Options init_prob_options;
     init_prob_options.manifold_ownership = ceres::DO_NOT_TAKE_OWNERSHIP;
     init_prob_options.cost_function_ownership = ceres::DO_NOT_TAKE_OWNERSHIP;
@@ -119,7 +119,7 @@ void CalibInit::initialize_camera_intrinsics(
         init_problem->AddParameterBlock(pt.data(), 3);
         init_problem->SetParameterBlockConstant(pt.data());
 
-        auto resblock = CalibCameraError::create(camera_geometry,
+        auto resblock = CalibCameraFactor::create(camera_geometry,
                                                  target0,
                                                  point_id,
                                                  relposes[ts].data(),
@@ -198,7 +198,7 @@ void CalibInit::initialize_camera_extrinsics(
   Mat2 covar = eye(2);
   std::map<timestamp_t, Vec7> relposes;
   std::map<int, Vec3> target_points;
-  std::vector<std::shared_ptr<CalibCameraError>> resblocks;
+  std::vector<std::shared_ptr<CalibCameraFactor>> resblocks;
   ceres::Problem::Options init_problem_options;
   init_problem_options.manifold_ownership = ceres::DO_NOT_TAKE_OWNERSHIP;
   init_problem_options.cost_function_ownership = ceres::DO_NOT_TAKE_OWNERSHIP;
@@ -283,7 +283,7 @@ void CalibInit::initialize_camera_extrinsics(
           init_problem->AddParameterBlock(pt.data(), 3);
           init_problem->SetParameterBlockConstant(pt.data());
 
-          auto resblock = CalibCameraError::create(camera_geometry,
+          auto resblock = CalibCameraFactor::create(camera_geometry,
                                                    t_geom,
                                                    point_id,
                                                    relposes[ts].data(),

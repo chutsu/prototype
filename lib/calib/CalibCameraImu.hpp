@@ -2,15 +2,15 @@
 
 #include "CalibProblem.hpp"
 #include "../ceres/PoseManifold.hpp"
-#include "../ceres/ImuError.hpp"
-#include "../ceres/CalibCameraImuError.hpp"
+#include "../ceres/ImuFactor.hpp"
+#include "../ceres/CalibCameraImuFactor.hpp"
 
 namespace cartesian {
 
 /** Camera-IMU Calibrator **/
 struct CalibCameraImu : CalibProblem {
   using CameraResiduals = std::map<int, ResidualBlockPtrs>;
-  using ImuResiduals = std::map<int, ImuErrorPtr>;
+  using ImuResiduals = std::map<int, ImuFactorPtr>;
   using CameraBuffers = std::map<int, CalibTargetMap>;
   std::map<timestamp_t, CameraResiduals> camera_resblocks;
   std::map<timestamp_t, ImuResiduals> imu_resblocks;

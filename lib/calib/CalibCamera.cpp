@@ -103,7 +103,7 @@ void CalibCamera::add_view(const std::map<int, CalibTargetMap> &measurements) {
 
       // Form and add residual blocks
       for (size_t i = 0; i < point_ids.size(); i++) {
-        auto resblock = CalibCameraError::create(camera_geometry,
+        auto resblock = CalibCameraFactor::create(camera_geometry,
                                                  target_geometry,
                                                  point_ids[i],
                                                  poses[ts].data(),

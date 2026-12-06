@@ -173,8 +173,8 @@ Things to know
 - Pinhole cameras cannot see 180 degrees or more, so that combination is
   skipped.
 - ``exp_calib_camera_imu`` has its own camera error with the pixel velocity
-  (``CalibCameraImuErrorPixelVelocity``), imu error with a time delay
-  (``ImuErrorTimeDelay``) and a ``CalibCameraImu`` that uses them
+  (``CalibCameraImuFactorPixelVelocity``), imu error with a time delay
+  (``ImuFactorTimeDelay``) and a ``CalibCameraImu`` that uses them
   (``ExpCalibCameraImu``), all in ``ExpCalibCameraImu.cpp``, none in ``lib``.
   It turns off ``estimate_time_delay`` of ``CalibCameraImu``, and overrides its
   ``create_camera_error()`` and ``add_imu_error()``. The imu error needs the

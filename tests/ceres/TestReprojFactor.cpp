@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "camera/BrownConrady4.hpp"
-#include "ceres/ReprojError.hpp"
+#include "ceres/ReprojFactor.hpp"
 #include "core/Core.hpp"
 
 namespace cartesian {
@@ -48,7 +48,7 @@ setup_camera_geometry(const int camera_index, const Vec7 &extrinsic) {
                                 extrinsic);
 }
 
-TEST(ReprojError, evaluate) {
+TEST(ReprojFactor, evaluate) {
   // Setup
   auto pose = setup_pose();
   auto point = setup_point();
@@ -68,7 +68,7 @@ TEST(ReprojError, evaluate) {
 
   // Create residual block
   const Mat2 covar = eye(2);
-  auto r = ReprojError::create(cam_geom, pose.data(), point.data(), z, covar);
+  auto r = ReprojFactor::create(cam_geom, pose.data(), point.data(), z, covar);
 
   // Check Jacobians
   ASSERT_TRUE(r->check_jacobian(0, "J_pose"));

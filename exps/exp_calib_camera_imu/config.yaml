@@ -20,7 +20,7 @@ trajectory:
 # - pixel_velocity: correct the pixels with their velocity (finite difference of
 #   the pixels of two views)
 # - pose_interp: extrapolate the pose at the camera time from the poses
-# - imu: ImuErrorTimeDelay, the IMU error pre-integrates the measurements that
+# - imu: ImuFactorTimeDelay, the IMU error pre-integrates the measurements that
 #   are in the window of the two views shifted by the time delay (needs IMU
 #   measurements `imu_margin` before and after the window)
 td_methods: ["pixel_velocity", "pose_interp", "imu"]

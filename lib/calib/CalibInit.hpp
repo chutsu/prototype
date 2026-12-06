@@ -2,7 +2,7 @@
 #include "../core/Core.hpp"
 #include "../core/SO3.hpp"
 #include "../calib/aprilgrid/AprilGridConfig.hpp"
-#include "../ceres/CalibCameraError.hpp"
+#include "../ceres/CalibCameraFactor.hpp"
 #include "../ceres/PoseManifold.hpp"
 #include "../imu/ImuBuffer.hpp"
 #include "../imu/ImuParams.hpp"

@@ -10,8 +10,8 @@
 namespace cartesian {
 
 // Forward declaration
-class MarginalError;
-using MarginalErrorPtr = std::shared_ptr<MarginalError>;
+class MarginalFactor;
+using MarginalErrorPtr = std::shared_ptr<MarginalFactor>;
 
 /**
  * Marginalization prior
@@ -34,14 +34,14 @@ using MarginalErrorPtr = std::shared_ptr<MarginalError>;
  * iteratively reweighted least squares, at the linearization point, so that an
  * outlier does not get the full weight of a quadratic in the prior.
  */
-class MarginalError : public ResidualBlock {
+class MarginalFactor : public ResidualBlock {
 private:
   std::vector<int> offsets_; // Offset of each parameter in the tangent space
   std::vector<VecX> x0_;     // Linearization point of the parameters
   VecX r0_;                  // Linearized residuals at x0
   MatX J0_;                  // Linearized jacobians at x0
 
-  MarginalError(const std::vector<double *> &param_ptrs,
+  MarginalFactor(const std::vector<double *> &param_ptrs,
                 const std::vector<ParamBlock::Type> &param_types,
                 const std::vector<int> &offsets,
                 const std::vector<VecX> &x0,
@@ -56,7 +56,7 @@ public:
    * Marginalize `marg_params` out of `factors`. Returns nullptr if there is
    * nothing left to put a prior on.
    */
-  static std::shared_ptr<MarginalError>
+  static std::shared_ptr<MarginalFactor>
   create(const ResidualBlockPtrs &factors,
          const std::vector<double *> &marg_params,
          const std::set<double *> &fixed_params = {},

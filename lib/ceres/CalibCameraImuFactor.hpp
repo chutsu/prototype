@@ -6,11 +6,11 @@
 
 namespace cartesian {
 
-class CalibCameraImuError;
-using CalibCameraImuErrorPtr = std::shared_ptr<CalibCameraImuError>;
+class CalibCameraImuFactor;
+using CalibCameraImuFactorPtr = std::shared_ptr<CalibCameraImuFactor>;
 
 /** Reprojection error of a target point in a camera-imu calibration */
-class CalibCameraImuError : public ResidualBlock {
+class CalibCameraImuFactor : public ResidualBlock {
 public:
   /** STANDARD ignores the time delay, POSE_INTERP extrapolates the pose */
   enum Mode { STANDARD, POSE_INTERP };
@@ -29,7 +29,7 @@ private:
 
 public:
   /** Constructor, `z_k` is the measured pixel and `covar` its covariance */
-  CalibCameraImuError(const Mode mode,
+  CalibCameraImuFactor(const Mode mode,
                       const timestamp_t ts_km1,
                       const timestamp_t ts_k,
                       const std::shared_ptr<CameraGeometry> &camera_geometry,
@@ -39,8 +39,8 @@ public:
                       const Mat2 &covar);
 
   /** Create the error of target point `point_id`, measured at `z_k` */
-  static CalibCameraImuErrorPtr
-  create(CalibCameraImuError::Mode mode,
+  static CalibCameraImuFactorPtr
+  create(CalibCameraImuFactor::Mode mode,
          const timestamp_t ts_km1,
          const timestamp_t ts_k,
          const std::shared_ptr<CameraGeometry> &camera,

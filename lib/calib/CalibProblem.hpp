@@ -8,7 +8,7 @@
 #include "../imu/ImuGeometry.hpp"
 #include "../ceres/PoseManifold.hpp"
 #include "../ceres/TiltManifold.hpp"
-#include "../ceres/CalibCameraError.hpp"
+#include "../ceres/CalibCameraFactor.hpp"
 
 #include "SolvePnp.hpp"
 #include "aprilgrid/AprilGrid.hpp"

@@ -1,19 +1,19 @@
-#include "CalibCameraError.hpp"
+#include "CalibCameraFactor.hpp"
 
 namespace cartesian {
 
-CalibCameraError::CalibCameraError(
+CalibCameraFactor::CalibCameraFactor(
     const std::shared_ptr<CameraGeometry> &camera_geometry,
     const std::vector<double *> &param_ptrs,
     const std::vector<ParamBlock::Type> &param_types,
     const Vec2 &z,
     const Mat2 &covar)
-    : ResidualBlock{"CalibCameraError", param_ptrs, param_types, 2},
+    : ResidualBlock{"CalibCameraFactor", param_ptrs, param_types, 2},
       camera_geometry_{camera_geometry}, z_{z}, covar_{covar},
       info_{covar.inverse()}, sqrt_info_{info_.llt().matrixU()} {}
 
-std::shared_ptr<CalibCameraError>
-CalibCameraError::create(const std::shared_ptr<CameraGeometry> &camera,
+std::shared_ptr<CalibCameraFactor>
+CalibCameraFactor::create(const std::shared_ptr<CameraGeometry> &camera,
                          const std::shared_ptr<CalibTargetGeometry> &target,
                          const int point_id,
                          double *T_C0T0,
@@ -43,28 +43,28 @@ CalibCameraError::create(const std::shared_ptr<CameraGeometry> &camera,
             camera->intrinsic.size());
   }
 
-  return std::make_shared<CalibCameraError>(camera,
+  return std::make_shared<CalibCameraFactor>(camera,
                                             param_ptrs,
                                             param_types,
                                             z,
                                             covar);
 }
 
-bool CalibCameraError::valid() const { return valid_; }
+bool CalibCameraFactor::valid() const { return valid_; }
 
-Mat2 CalibCameraError::get_covariance_matrix() const { return covar_; }
+Mat2 CalibCameraFactor::get_covariance_matrix() const { return covar_; }
 
-bool CalibCameraError::get_residuals(Vec2 &r) const {
+bool CalibCameraFactor::get_residuals(Vec2 &r) const {
   r = residuals_;
   return valid_;
 }
 
-bool CalibCameraError::get_reproj_error(double *error) const {
+bool CalibCameraFactor::get_reproj_error(double *error) const {
   *error = residuals_.norm();
   return valid_;
 }
 
-bool CalibCameraError::eval(double const *const *params,
+bool CalibCameraFactor::eval(double const *const *params,
                             double *res,
                             double **jacs) const {
   // Map parameters out

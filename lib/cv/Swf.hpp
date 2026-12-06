@@ -5,9 +5,9 @@
 
 #include "../ceres/PoseManifold.hpp"
 #include "../ceres/TiltManifold.hpp"
-#include "../ceres/ReprojError.hpp"
-#include "../ceres/ImuError.hpp"
-#include "../ceres/MarginalError.hpp"
+#include "../ceres/ReprojFactor.hpp"
+#include "../ceres/ImuFactor.hpp"
+#include "../ceres/MarginalFactor.hpp"
 #include "../imu/ImuParams.hpp"
 #include "../imu/ImuBuffer.hpp"
 #include "../imu/ImuGeometry.hpp"
@@ -54,7 +54,7 @@ private:
   std::map<timestamp_t, std::vector<Factor>> factors_; // By the frame it is of
   std::map<size_t, int> point_refs_; // Number of factors of the points
   std::set<size_t> guessed_points_;  // Points at the initial guess, not triangulated
-  std::shared_ptr<MarginalError> prior_; // Marginalization of the old frames
+  std::shared_ptr<MarginalFactor> prior_; // Marginalization of the old frames
   ceres::ResidualBlockId prior_id_ = nullptr;
 
   /*****************************************************************************

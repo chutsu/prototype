@@ -6,11 +6,11 @@
 namespace cartesian {
 
 // Forward declaration
-class CalibCameraError;
-using CalibCameraErrorPtr = std::shared_ptr<CalibCameraError>;
+class CalibCameraFactor;
+using CalibCameraErrorPtr = std::shared_ptr<CalibCameraFactor>;
 
 /** Camera Calibration Reprojection Error */
-class CalibCameraError : public ResidualBlock {
+class CalibCameraFactor : public ResidualBlock {
 private:
   std::shared_ptr<CameraGeometry> camera_geometry_;
   std::shared_ptr<CalibTargetGeometry> target_geometry_;
@@ -23,14 +23,14 @@ private:
 
 public:
   /** Constructor */
-  CalibCameraError(const std::shared_ptr<CameraGeometry> &camera_geometry,
+  CalibCameraFactor(const std::shared_ptr<CameraGeometry> &camera_geometry,
                    const std::vector<double *> &param_ptrs,
                    const std::vector<ParamBlock::Type> &param_types,
                    const Vec2 &z,
                    const Mat2 &covar = eye(2));
 
   /** Create residual block */
-  static std::shared_ptr<CalibCameraError>
+  static std::shared_ptr<CalibCameraFactor>
   create(const std::shared_ptr<CameraGeometry> &camera,
          const std::shared_ptr<CalibTargetGeometry> &target,
          const int point_id,
